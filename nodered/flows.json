@@ -1,0 +1,330 @@
+[
+  {
+    "id": "tab1",
+    "type": "tab",
+    "label": "Réentraîner d'un clic",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "inj1",
+    "type": "inject",
+    "z": "tab1",
+    "name": "Lancer le réentraînement",
+    "props": [
+      {
+        "p": "payload",
+        "v": "{}",
+        "vt": "json"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{}",
+    "payloadType": "json",
+    "x": 150,
+    "y": 100,
+    "wires": [
+      [
+        "http1"
+      ]
+    ]
+  },
+  {
+    "id": "http1",
+    "type": "http request",
+    "z": "tab1",
+    "name": "Prefect : créer une exécution",
+    "method": "POST",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "http://127.0.0.1:4200/api/deployments/f1f96a9f-975f-4ddf-9129-2fad0cc6fa2f/create_flow_run",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "x": 400,
+    "y": 100,
+    "wires": [
+      [
+        "chg1"
+      ]
+    ]
+  },
+  {
+    "id": "chg1",
+    "type": "change",
+    "z": "tab1",
+    "name": "Résumé",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "'Exécution ' & payload.name & ' créée, état : ' & payload.state.name",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 650,
+    "y": 100,
+    "wires": [
+      [
+        "dbg1"
+      ]
+    ]
+  },
+  {
+    "id": "dbg1",
+    "type": "debug",
+    "z": "tab1",
+    "name": "Réponse de Prefect",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": true,
+    "complete": "false",
+    "targetType": "full",
+    "statusVal": "node.status",
+    "statusType": "auto",
+    "x": 900,
+    "y": 100,
+    "wires": []
+  },
+  {
+    "id": "tab2",
+    "type": "tab",
+    "label": "Surveiller le modèle",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "inj2",
+    "type": "inject",
+    "z": "tab2",
+    "name": "Toutes les 10 s",
+    "props": [
+      {
+        "p": "payload",
+        "v": "{\"dataframe_records\":[{\"montant\":8500.0,\"anciennete\":3,\"freq_24h\":9,\"nuit\":1}]}",
+        "vt": "json"
+      }
+    ],
+    "repeat": 10,
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"dataframe_records\":[{\"montant\":8500.0,\"anciennete\":3,\"freq_24h\":9,\"nuit\":1}]}",
+    "payloadType": "json",
+    "x": 150,
+    "y": 100,
+    "wires": [
+      [
+        "http2"
+      ]
+    ]
+  },
+  {
+    "id": "http2",
+    "type": "http request",
+    "z": "tab2",
+    "name": "Modèle : /invocations",
+    "method": "POST",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "http://127.0.0.1:8101/invocations",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "x": 400,
+    "y": 100,
+    "wires": [
+      [
+        "sw1"
+      ]
+    ]
+  },
+  {
+    "id": "sw1",
+    "type": "switch",
+    "z": "tab2",
+    "name": "Fraude prédite ?",
+    "property": "payload.predictions[0]",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "eq",
+        "v": "1",
+        "vt": "num"
+      },
+      {
+        "t": "eq",
+        "v": "0",
+        "vt": "num"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "x": 650,
+    "y": 100,
+    "wires": [
+      [
+        "chgA"
+      ],
+      [
+        "dbgB"
+      ]
+    ]
+  },
+  {
+    "id": "chgA",
+    "type": "change",
+    "z": "tab2",
+    "name": "Message d'alerte",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "Transaction suspecte : 8500 MAD la nuit",
+        "tot": "str"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 900,
+    "y": 60,
+    "wires": [
+      [
+        "dbgA"
+      ]
+    ]
+  },
+  {
+    "id": "dbgA",
+    "type": "debug",
+    "z": "tab2",
+    "name": "Alerte fraude",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 1150,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "dbgB",
+    "type": "debug",
+    "z": "tab2",
+    "name": "Transaction normale",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 900,
+    "y": 160,
+    "wires": []
+  },
+  {
+    "id": "catch1",
+    "type": "catch",
+    "z": "tab2",
+    "name": "Erreur d'appel",
+    "scope": [
+      "http2"
+    ],
+    "uncaught": false,
+    "x": 400,
+    "y": 300,
+    "wires": [
+      [
+        "chgErr"
+      ]
+    ]
+  },
+  {
+    "id": "chgErr",
+    "type": "change",
+    "z": "tab2",
+    "name": "Horodater l'incident",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "$now() & ' ALERTE service du modele indisponible : ' & error.message",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 650,
+    "y": 300,
+    "wires": [
+      [
+        "dbgErr",
+        "file1"
+      ]
+    ]
+  },
+  {
+    "id": "dbgErr",
+    "type": "debug",
+    "z": "tab2",
+    "name": "Alerte service",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 900,
+    "y": 260,
+    "wires": []
+  },
+  {
+    "id": "file1",
+    "type": "file",
+    "z": "tab2",
+    "name": "alertes.log",
+    "filename": "C:\\Users\\Administrateur\\Desktop\\S2AD\\EMSI\\S9\\MLOPS\\MLFLOW\\reports\\alertes.log",
+    "filenameType": "str",
+    "appendNewline": true,
+    "createDir": true,
+    "overwriteFile": "false",
+    "encoding": "utf8",
+    "x": 900,
+    "y": 340,
+    "wires": []
+  }
+]
