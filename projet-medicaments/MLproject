@@ -1,0 +1,11 @@
+name: projet-medicaments
+python_env: python_env.yaml
+
+entry_points:
+  main:
+    parameters:
+      algorithme:
+        type: string
+        default: gradient_boosting
+    command: >
+      python pipeline.py

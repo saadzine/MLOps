@@ -1,0 +1,43 @@
+# ============================================================
+# params.yaml — Tous les réglages du projet médicaments
+# ============================================================
+
+# Données
+data:
+  brut: data/brut/medicaments.csv
+  train: data/prepare/train.csv
+  test:  data/prepare/test.csv
+
+# Découpage
+split:
+  test_size: 0.25
+  random_state: 42
+
+# Algorithme sélectionné pour le pipeline
+# Valeurs possibles : gradient_boosting | hist_gradient_boosting | logistic | svm | decision_tree | mlp
+model:
+  algorithm: gradient_boosting
+  hyperparams:
+    n_estimators: 200
+    max_depth: 4
+    learning_rate: 0.1
+    random_state: 42
+
+# Algorithme faible (pour démontrer le refus)
+model_faible:
+  algorithm: logistic
+
+# Règle de validation
+validation:
+  f1_min: 0.75
+
+# MLflow
+mlflow:
+  tracking_uri: "http://127.0.0.1:5000"
+  experiment_exploration: "medicaments-exploration"
+  experiment_pipeline:    "medicaments-pipeline"
+  registered_model:       "medicament-generique"
+
+# Serveur HTTP
+serve:
+  port: 8000

@@ -1,0 +1,48 @@
+# Secrets et certificats
+.env
+.env.*
+certs/
+*.pem
+*.key
+
+# Environnements Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Journaux et erreurs locales
+*.log
+*.err
+api.log
+api.err
+
+# Tracking MLflow (local, trop lourd, chemins machine)
+mlflow.db
+mlruns/
+mlartifacts/
+**/mlflow.db
+**/mlruns/
+**/mlartifacts/
+
+# Modeles binaires (reproductibles via DVC / pipeline)
+*.pkl
+*.pkcls
+*.joblib
+!tp10-api/models/model.pkl
+
+# OS / IDE
+Thumbs.db
+.DS_Store
+.idea/
+.vscode/
+
+# Copies d'enonces et scripts d'extraction (chemins locaux + droit d'auteur)
+enonce_tp.txt
+enonce_tp_synthese.txt
+extract.py
+extract_synthese.py
+search_pdf.py
+ref-des-medicaments-cnops-2014*.csv

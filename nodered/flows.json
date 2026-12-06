@@ -317,7 +317,7 @@
     "type": "file",
     "z": "tab2",
     "name": "alertes.log",
-    "filename": "C:\\Users\\Administrateur\\Desktop\\S2AD\\EMSI\\S9\\MLOPS\\MLFLOW\\reports\\alertes.log",
+    "filename": "reports/alertes.log",
     "filenameType": "str",
     "appendNewline": true,
     "createDir": true,
